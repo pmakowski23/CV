@@ -1,0 +1,205 @@
+---
+import { shipSteps } from "../../config/factory";
+import Approve from "./factory/Approve.astro";
+import Bay from "./factory/Bay.astro";
+import Build from "./factory/Build.astro";
+import Check from "./factory/Check.astro";
+import Decide from "./factory/Decide.astro";
+import Depths from "./factory/Depths.astro";
+import Review from "./factory/Review.astro";
+
+const stations = [Approve, Build, Check, Review, Decide];
+const smoke = Array.from({ length: 9 }, (_, i) => i);
+---
+
+<section id="agents">
+  <div class="intro">
+    <h2>How I ship with AI agents</h2>
+    <div>
+      <p>This is my code factory. Every change rides one belt through five stations, always in this order.</p>
+      <button type="button" data-line hidden>Stop the belt</button>
+    </div>
+  </div>
+
+  <div class="factory">
+    <div class="chimney" aria-hidden="true">
+      {smoke.map((i) => <i style={`--i:${i}`} />)}
+    </div>
+    <div class="roof"></div>
+    <svg width="0" height="0" aria-hidden="true">
+      <symbol id="stamp" overflow="visible">
+        <circle cx="122" cy="156" r="11" fill="var(--thread)"></circle>
+        <path d="M117 156l4 4 7-8" fill="none" stroke="var(--white)" stroke-width="3"></path>
+      </symbol>
+      <symbol id="pass" overflow="visible">
+        <circle r="8.5" fill="var(--white)"></circle>
+        <path d="M-4 0l3 3.5 5.5-6.5" fill="none" stroke="var(--ink)" stroke-width="2.5"></path>
+      </symbol>
+    </svg>
+    <ol role="list">
+      {stations.map((Station, i) => <Bay number={i + 1} text={shipSteps[i]}><Station /></Bay>)}
+    </ol>
+  </div>
+  <Depths />
+</section>
+
+<script>
+  const factory = document.querySelector<HTMLElement>(".factory");
+  const button = document.querySelector<HTMLButtonElement>("[data-line]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (factory && button && !still) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const stopped = factory.toggleAttribute("data-stopped");
+      button.textContent = stopped ? "Start the belt" : "Stop the belt";
+    });
+    // Stop every station, wind all clocks to zero, then run while on screen.
+    // Without this a station that loaded a frame later hands the cloth over late.
+    factory.toggleAttribute("data-away", true);
+    const clocks = factory.getAnimations({ subtree: true });
+    await Promise.allSettled(clocks.map((clock) => clock.ready));
+    for (const clock of clocks) clock.currentTime = 0;
+    new IntersectionObserver(([entry]) =>
+      factory.toggleAttribute("data-away", !entry.isIntersecting)
+    ).observe(factory);
+  }
+</script>
+
+<style>
+  section {
+    --hall: min(100cqw - 2 * var(--gutter), 1320px);
+    --bays: 5;
+    container-type: inline-size;
+    overflow-x: clip;
+    padding-top: clamp(20px, 4vw, 60px);
+    background: var(--ink);
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 20px 40px;
+    align-items: end;
+    width: var(--hall);
+    margin-inline: auto;
+  }
+  .intro p {
+    max-width: 44ch;
+    color: var(--tint);
+  }
+  button {
+    margin-top: 14px;
+    padding: 8px 14px;
+    border-radius: 4px;
+    background: var(--cloth);
+    font-size: 15px;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s;
+  }
+  button:hover {
+    background: var(--thread);
+    color: var(--ink);
+  }
+
+  .factory {
+    --cycle: 5.5s;
+    position: relative;
+    margin-top: clamp(70px, 8vw, 120px);
+  }
+  /* A sawtooth roof, one tooth per room, like the old mills in Łódź. */
+  .roof {
+    height: clamp(48px, 5vw, 76px);
+    background: var(--cloth);
+    --tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0L10 10.2H0z'/%3E%3C/svg%3E");
+    -webkit-mask: var(--tooth) calc((100cqw - var(--hall)) / 2) 0 / calc(var(--hall) / var(--bays)) 100% repeat-x;
+    mask: var(--tooth) calc((100cqw - var(--hall)) / 2) 0 / calc(var(--hall) / var(--bays)) 100% repeat-x;
+  }
+  .chimney {
+    position: absolute;
+    right: calc((100cqw - var(--hall)) / 2 + var(--hall) / 5 * 0.42);
+    top: -96px;
+    width: 46px;
+    height: 180px;
+    background: linear-gradient(var(--thread) 0 12px, transparent 0 22px, var(--thread) 22px 28px, transparent 0) var(--cloth);
+    clip-path: polygon(12% -300%, 88% -300%, 400% -300%, 400% 0, 88% 0, 100% 100%, 0 100%, 12% 0);
+  }
+  .chimney i {
+    position: absolute;
+    left: 14px;
+    top: -10px;
+    width: 18px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--tint);
+    opacity: 0;
+    animation: smoke 7.2s linear calc(var(--i) * -0.8s) infinite;
+  }
+  .chimney i:nth-child(3n) {
+    width: 34px;
+  }
+  .chimney i:nth-child(3n + 1) {
+    margin-left: -9px;
+  }
+  @keyframes smoke {
+    from {
+      opacity: 0.75;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translate(110px, -150px) scale(1.8);
+    }
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(var(--bays), minmax(0, 1fr));
+    margin: 0;
+    padding: 0 calc((100cqw - var(--hall)) / 2) clamp(56px, 6vw, 96px);
+    background: var(--cloth);
+    list-style: none;
+  }
+
+  /* One cycle: everything moves one room to the right, then every machine works. */
+  .factory :global(.arrive) {
+    animation: arrive var(--cycle) infinite;
+  }
+  .factory :global(.leave) {
+    opacity: 0;
+    animation: leave var(--cycle) infinite;
+  }
+  @keyframes arrive {
+    0% { transform: translateX(-264px); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+    30%, 100% { transform: none; }
+  }
+  @keyframes leave {
+    0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+    30% { opacity: 1; transform: translateX(264px); }
+    30.1%, 100% { opacity: 0; transform: translateX(264px); }
+  }
+  .factory[data-stopped] :global(*),
+  .factory[data-away] :global(*) {
+    animation-play-state: paused !important;
+  }
+
+  @media (max-width: 860px) {
+    section {
+      --bays: 3;
+      padding-top: 20px;
+    }
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    ol {
+      row-gap: 48px;
+    }
+  }
+  @media (max-width: 560px) {
+    .chimney {
+      top: -44px;
+    }
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 36px;
+    }
+  }
+</style>

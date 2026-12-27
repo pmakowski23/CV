@@ -1,0 +1,175 @@
+---
+/** A deep shaft. The cloth hangs on its thread and sinks past every layer as you scroll. */
+import type { Layer } from "../../../config/factory";
+
+interface Props {
+  number: number;
+  next: number;
+  title: string;
+  layers: Layer[];
+}
+const { number, next, title, layers } = Astro.props;
+---
+
+<article data-shaft>
+  <h3><b>{number}</b>{title}</h3>
+  <div class="shaft">
+    <div class="lift" aria-hidden="true">
+      <svg viewBox="54 112 92 68"><slot /></svg>
+    </div>
+    <ol role="list">
+      {
+        layers.map(({ name, detail }) => (
+          <li>
+            <svg viewBox="-12 -12 24 24" aria-hidden="true">
+              <circle r="11" fill="var(--ink)" />
+              <g class="lamp"><use href="#pass" transform="scale(1.3)" /></g>
+            </svg>
+            <p><strong>{name}</strong>{detail}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <p class="exits">
+    <span>It passes: on to <b>{next}</b></span>
+    <span>It fails: back to <b>2</b></span>
+  </p>
+</article>
+
+<style>
+  h3 {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: 700;
+    font-stretch: 108%;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  b {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.5em;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--white);
+    color: var(--ink);
+    font-stretch: 100%;
+    font-weight: 800;
+  }
+  h3 b {
+    font-size: 23px;
+  }
+
+  .shaft {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    overflow: clip;
+    border-block: 6px solid var(--ink);
+  }
+  .shaft::before {
+    content: "";
+    grid-area: 1 / 1;
+    border-inline: 6px solid var(--ink);
+    background: #ffffff14;
+  }
+  .lift {
+    position: sticky;
+    top: calc(55vh - 38px);
+    z-index: 1;
+    grid-area: 1 / 1;
+    align-self: start;
+    margin: 6px 14px;
+  }
+  .lift svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  /* The thread it hangs on. */
+  .lift::before {
+    content: "";
+    position: absolute;
+    bottom: 80%;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 200vh;
+    background: repeating-linear-gradient(0deg, var(--yarn-mark) 0 18px, transparent 18px 22px);
+  }
+  ol {
+    grid-area: 1 / 1 / 2 / 3;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    min-height: 88px;
+    padding: 12px 0 12px 144px;
+  }
+  li + li {
+    border-top: 2px solid #ffffff2e;
+  }
+  li svg {
+    width: 30px;
+    height: 30px;
+  }
+  li p {
+    color: var(--tint);
+    line-height: 1.35;
+  }
+  strong {
+    display: block;
+    color: var(--white);
+    font-size: clamp(19px, 1.6vw, 23px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .lamp {
+    transition: opacity 0.2s, scale 0.35s var(--ease);
+  }
+  [data-shaft="live"] li:not([data-passed]) .lamp {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  .exits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 36px;
+    margin-top: 22px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .exits span {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .exits span:last-child b {
+    background: var(--thread);
+  }
+
+  @media (max-width: 560px) {
+    .shaft {
+      grid-template-columns: 84px minmax(0, 1fr);
+    }
+    .lift {
+      margin-inline: 10px;
+      top: calc(55vh - 24px);
+    }
+    li {
+      gap: 12px;
+      padding-left: 98px;
+    }
+  }
+</style>

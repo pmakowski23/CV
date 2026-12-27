@@ -1,0 +1,39 @@
+---
+/**
+ * One change on the belt. It starts as a punched card, and the loom weaves
+ * the same pattern into cloth. The holes spell "pull request" in binary.
+ */
+import { toBits } from "../../../lib/weave";
+
+interface Props {
+  kind: "card" | "cloth";
+  hemmed?: boolean;
+  /** The reviewer's stamp, on the left. */
+  reviewed?: boolean;
+  /** A person's stamp, on the right. */
+  approved?: boolean;
+}
+const { kind, hemmed, reviewed, approved } = Astro.props;
+
+const isCard = kind === "card";
+const [w, h] = isCard ? [3, 4] : [6, 4.6];
+const ones = toBits("pull request")
+  .flatMap((bits, x) =>
+    bits.map((on, y) =>
+      on ? `M${64 + x * 6 + (6 - w) / 2} ${122 + y * 6 + (6 - h) / 2}h${w}v${h}h${-w}z` : ""
+    )
+  )
+  .join("");
+---
+
+{
+  isCard ? (
+    <path d="M64 124q0-2 2-2h61l9 9v37q0 2-2 2H66q-2 0-2-2z" fill="var(--white)" />
+  ) : (
+    <rect x="64" y="122" width="72" height="48" rx="2" fill="var(--ink)" />
+  )
+}
+<path d={ones} fill={isCard ? "var(--ink)" : "var(--tint)"} />
+{hemmed && <rect x="65" y="123" width="70" height="46" rx="1" fill="none" stroke="var(--white)" stroke-width="2.5" />}
+{reviewed && <use href="#stamp" x="-44" />}
+{approved && <use href="#stamp" />}

@@ -1,0 +1,37 @@
+---
+interface Props {
+  /** Image to weave: tone on the left half, mask on the right half. */
+  map?: string;
+  /** Word to weave instead of an image. */
+  word?: string;
+  /** Pull the weave apart while the cloth scrolls away. */
+  unpick?: boolean;
+}
+
+const { map, word, unpick = false } = Astro.props;
+---
+
+<canvas
+  aria-hidden="true"
+  data-cloth
+  data-map={map}
+  data-word={word}
+  data-unpick={unpick ? "" : undefined}></canvas>
+
+<script>
+  import { hangCloth } from "./cloth";
+  document.querySelectorAll<HTMLCanvasElement>("canvas[data-cloth]").forEach(hangCloth);
+</script>
+
+<style>
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    /* The extra length hangs over the next section as a fringe. */
+    height: calc(100% + clamp(90px, 13vw, 190px));
+    max-width: none;
+    pointer-events: none;
+  }
+</style>

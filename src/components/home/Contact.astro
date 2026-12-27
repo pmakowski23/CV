@@ -1,0 +1,120 @@
+---
+import Cloth from "./Cloth.astro";
+import { profile } from "../../config/config";
+---
+
+<section id="contact" class="band">
+  <Cloth word="Cześć" />
+  <div data-subject></div>
+  <div class="wrap" data-under-thread>
+    <h2>Say cześć. It means hi.</h2>
+    <a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+    <div class="actions">
+      <button type="button" data-copy={profile.email}>Copy email</button>
+      <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+      <a href="/cv">CV</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© {new Date().getFullYear()} {profile.name}</span>
+  <span>{profile.location}</span>
+</footer>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-copy]");
+  button?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Could not copy";
+    }
+    setTimeout(() => (button.textContent = "Copy email"), 2000);
+  });
+</script>
+
+<style>
+  section {
+    z-index: 1;
+    display: flex;
+    align-items: end;
+    min-height: min(100svh, 900px);
+    background: var(--ink);
+  }
+  section[data-flat] {
+    background: var(--cloth);
+  }
+  @media (scripting: none) {
+    section {
+      background: var(--cloth);
+    }
+  }
+  [data-subject] {
+    position: absolute;
+    inset: 4% 0 auto;
+    width: min(100%, 1500px, 116svh);
+    margin-inline: auto;
+    aspect-ratio: 2;
+  }
+  .wrap {
+    position: relative;
+    width: 100%;
+  }
+  .mail {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: clamp(25px, 5.2vw, 76px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-decoration: underline 0.07em;
+    text-underline-offset: 0.14em;
+    transition: font-stretch 0.5s var(--ease);
+  }
+  .mail:hover {
+    font-stretch: 112%;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+    font-weight: 700;
+  }
+  .actions > * {
+    padding: 13px 22px;
+    border-radius: 4px;
+    background: var(--ink);
+    transition: background 0.2s;
+  }
+  .actions button {
+    min-width: 9.5em;
+    background: var(--white);
+    color: var(--ink);
+  }
+  .actions > :hover {
+    background: var(--thread);
+    color: var(--ink);
+  }
+
+  @media (max-width: 760px) {
+    section {
+      min-height: 600px;
+    }
+    [data-subject] {
+      inset-block-start: 40px;
+    }
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 32px;
+    padding: clamp(120px, 17vw, 250px) var(--gutter) 32px;
+    background: var(--ink);
+    color: var(--tint);
+  }
+</style>

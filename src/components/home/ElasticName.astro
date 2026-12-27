@@ -1,0 +1,92 @@
+---
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const words = name.toUpperCase().split(" ");
+---
+
+<h1 aria-label={name} data-under-thread>
+  {
+    words.map((word) => (
+      <span class="word" aria-hidden="true">
+        {[...word].map((letter) => (
+          <span class="letter">{letter}</span>
+        ))}
+      </span>
+    ))
+  }
+</h1>
+
+<script>
+  /* Letters near the pointer stretch and the others give way, so every word
+     keeps its width. */
+  const NARROW = 62;
+  const WIDE = 125;
+  const REST = 96;
+
+  const fine = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
+  const words = [...document.querySelectorAll<HTMLElement>("h1 .word")].map((word) =>
+    [...word.querySelectorAll<HTMLElement>(".letter")].map((el) => ({ el, width: REST, goal: REST }))
+  );
+  let frame = 0;
+
+  function aim(x: number, y: number) {
+    for (const letters of words) {
+      const pulls = letters.map(({ el }) => {
+        const box = el.getBoundingClientRect();
+        const dx = (x - box.left - box.width / 2) / innerWidth;
+        const dy = Math.max(box.top - y, y - box.bottom, 0) / innerHeight;
+        return Math.exp(-dx * dx * 90) * Math.exp(-dy * dy * 14);
+      });
+      const mean = pulls.reduce((sum, pull) => sum + pull, 0) / pulls.length;
+      letters.forEach((letter, i) => {
+        const goal = REST + (pulls[i]! - mean) * 70;
+        letter.goal = Math.min(WIDE, Math.max(NARROW, goal));
+      });
+    }
+    frame ||= requestAnimationFrame(settle);
+  }
+
+  function settle() {
+    let moving = false;
+    for (const letter of words.flat()) {
+      const gap = letter.goal - letter.width;
+      if (Math.abs(gap) < 0.1) continue;
+      moving = true;
+      letter.width += gap * 0.14;
+      letter.el.style.setProperty("font-stretch", `${letter.width.toFixed(1)}%`);
+    }
+    frame = moving ? requestAnimationFrame(settle) : 0;
+  }
+
+  const hero = document.querySelector("h1")?.closest("header");
+  if (hero && fine.matches) {
+    hero.addEventListener("pointermove", (event) => aim(event.clientX, event.clientY));
+    hero.addEventListener("pointerleave", () => aim(-9999, -9999));
+  }
+</script>
+
+<style>
+  h1 {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    font-size: clamp(60px, 9.6vw, 200px);
+    font-weight: 850;
+    font-stretch: 96%;
+    line-height: 0.82;
+    letter-spacing: -0.035em;
+    cursor: default;
+  }
+  .word {
+    display: flex;
+  }
+  @media (max-width: 760px), (max-aspect-ratio: 1) {
+    h1 {
+      font-size: 15.2vw;
+      line-height: 0.86;
+    }
+  }
+</style>

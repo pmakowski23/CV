@@ -1,0 +1,40 @@
+---
+/** Station 4: a second agent looks at every stitch, then stamps the cloth. */
+import Piece from "./Piece.astro";
+import Robot from "./Robot.astro";
+---
+
+<g class="arrive">
+  <Piece kind="cloth" hemmed />
+  <g class="seal"><use href="#stamp" x="-44" /></g>
+</g>
+<g class="leave"><Piece kind="cloth" hemmed reviewed /></g>
+
+<g class="lens">
+  <path d="M118 140H190" stroke="var(--tint)" stroke-width="10" stroke-linecap="round"></path>
+  <circle cx="104" cy="140" r="19" fill="#ffffff40" stroke="var(--white)" stroke-width="6"></circle>
+  <path d="M92 137q3-9 12-10" fill="none" stroke="var(--white)" stroke-width="3" stroke-linecap="round"></path>
+</g>
+<Robot reviewer />
+
+<style>
+  .lens {
+    transform: translate(28px, -44px);
+    animation: inspect var(--cycle) infinite;
+  }
+  @keyframes inspect {
+    0%, 32%, 84%, 100% { transform: translate(28px, -44px); }
+    42% { transform: translate(-20px, -8px); }
+    53% { transform: translate(18px, -6px); }
+    64% { transform: translate(-18px, 10px); }
+    75% { transform: translate(16px, 10px); }
+  }
+  .seal {
+    transform-origin: 78px 156px;
+    animation: seal var(--cycle) infinite;
+  }
+  @keyframes seal {
+    0%, 82% { opacity: 0; transform: scale(2); }
+    88%, 100% { opacity: 1; transform: none; }
+  }
+</style>

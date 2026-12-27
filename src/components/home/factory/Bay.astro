@@ -1,0 +1,85 @@
+---
+/** One room of the factory: lamp, belt and whatever machine is put inside. */
+interface Props {
+  number: number;
+  text: string;
+}
+const { number, text } = Astro.props;
+---
+
+<li>
+  <svg viewBox="0 0 264 200" aria-hidden="true">
+    <path d="M86 16h28l54 154H32z" fill="var(--white)" opacity="0.08"></path>
+    <path d="M100 0v8M84 16q2-9 16-9t16 9z" fill="var(--ink)" stroke="var(--ink)" stroke-width="2"></path>
+    <slot />
+    <g class="belt">
+      <path d="M-1320 176H1584" stroke="var(--ink)" stroke-width="13"></path>
+      <path class="arrive" d="M-1320 171.5H1848" stroke="var(--tint)" stroke-width="3" stroke-dasharray="12 10"></path>
+      <path d="M-1298 182v18M-1034 182v18M-770 182v18M-506 182v18M-242 182v18M22 182v18M178 182v18M286 182v18M442 182v18M706 182v18M970 182v18" stroke="var(--ink)" stroke-width="7"></path>
+    </g>
+  </svg>
+  <p><b aria-hidden="true">{number}</b>{text}</p>
+</li>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    /* Rooms hide what is next door. The outer ones reach the screen edge. */
+    clip-path: inset(0 var(--open-right, -1px) 0 var(--open-left, 0px));
+  }
+  li:first-child {
+    --open-left: -100vw;
+  }
+  li:last-child {
+    --open-right: -100vw;
+  }
+  p {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 12px;
+    align-items: start;
+    margin-top: 20px;
+    padding-right: 20px;
+    font-size: clamp(18px, 1.55vw, 23px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  b {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--white);
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  @media (max-width: 860px) {
+    li:nth-child(3n + 1) {
+      --open-left: -100vw;
+    }
+    li:nth-child(3n) {
+      --open-right: -100vw;
+    }
+  }
+  @media (max-width: 560px) {
+    li {
+      --open-left: -100vw;
+      --open-right: -100vw;
+    }
+    /* The last room is longer: the finished rolls stand past the gate. */
+    li:last-child svg {
+      width: 78%;
+    }
+    p {
+      align-items: center;
+      margin-top: 14px;
+      font-size: 21px;
+    }
+  }
+</style>

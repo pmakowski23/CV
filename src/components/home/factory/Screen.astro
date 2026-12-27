@@ -1,0 +1,75 @@
+---
+/** One picture in the example pull request: the whole screen, in one state. */
+interface Props {
+  booked?: boolean;
+}
+const { booked } = Astro.props;
+---
+
+<svg viewBox="0 0 480 300" aria-hidden="true">
+  <rect width="480" height="300" fill="#eef3ff"></rect>
+  <rect width="480" height="38" fill="var(--ink)"></rect>
+  <g fill="var(--tint)">
+    <circle cx="20" cy="19" r="5"></circle>
+    <circle cx="37" cy="19" r="5"></circle>
+    <circle cx="54" cy="19" r="5"></circle>
+  </g>
+  <rect y="38" width="104" height="262" fill="var(--tint)"></rect>
+  <rect x="14" y="58" width="76" height="28" rx="4" fill="var(--cloth)"></rect>
+  <path d="M26 72h46M26 110h52M26 142h38M26 174h48" stroke="var(--cloth)" stroke-width="6" opacity="0.45"></path>
+  <path d="M26 72h46" stroke="var(--white)" stroke-width="6"></path>
+
+  <text x="128" y="80" class="title">My bookings</text>
+  {
+    booked ? (
+      <g>
+        <rect x="128" y="102" width="328" height="72" rx="6" fill="var(--white)" />
+        <rect x="128" y="102" width="8" height="72" rx="3" fill="var(--cloth)" />
+        <text x="154" y="134" class="room">Room 4</text>
+        <text x="154" y="157">Monday, 10:00 to 11:00</text>
+        <rect class="look" x="121" y="95" width="342" height="86" rx="10" />
+      </g>
+    ) : (
+      <g>
+        <rect x="128" y="102" width="328" height="72" rx="6" fill="none" stroke="var(--cloth)" stroke-width="2" stroke-dasharray="3 5" opacity="0.6" />
+        <text x="292" y="144" text-anchor="middle">No bookings</text>
+        <rect class="look" x="121" y="95" width="342" height="86" rx="10" />
+      </g>
+    )
+  }
+  <rect x="128" y="240" width="186" height="40" rx="6" fill="var(--ink)"></rect>
+  <path d="M144 260l6 6 11-13" fill="none" stroke="var(--white)" stroke-width="3"></path>
+  <text x="174" y="266" class="toast">Room 4 booked</text>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    background: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+  }
+  text {
+    fill: var(--ink);
+    font-size: 17px;
+  }
+  .title {
+    font-size: 25px;
+    font-weight: 700;
+  }
+  .room {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .toast {
+    fill: var(--white);
+  }
+  /* Red stitches show where to look. */
+  .look {
+    fill: none;
+    stroke: var(--thread);
+    stroke-width: 5;
+    stroke-dasharray: 14 7;
+  }
+</style>

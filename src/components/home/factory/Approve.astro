@@ -1,0 +1,35 @@
+---
+/** Station 1: a person stamps the card. */
+import Arm from "./Arm.astro";
+import Person from "./Person.astro";
+import Piece from "./Piece.astro";
+---
+
+<Person />
+
+<g class="arrive">
+  {[-792, -528, -264].map((x) => <g transform={`translate(${x})`}><Piece kind="card" /></g>)}
+  <Piece kind="card" />
+  <g class="mark"><use href="#stamp" /></g>
+</g>
+<g class="leave"><Piece kind="card" approved /></g>
+
+<g class="press"><Arm /></g>
+
+<style>
+  .press {
+    animation: press var(--cycle) infinite;
+  }
+  @keyframes press {
+    0%, 40%, 62%, 100% { transform: none; }
+    34% { transform: translateY(-10px); animation-timing-function: ease-in; }
+    50%, 53% { transform: translateY(33px); }
+  }
+  .mark {
+    animation: mark var(--cycle) infinite;
+  }
+  @keyframes mark {
+    0%, 49.9% { opacity: 0; }
+    50%, 100% { opacity: 1; }
+  }
+</style>

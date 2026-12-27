@@ -1,0 +1,71 @@
+---
+/** Station 3: a scanner. One lamp per check. */
+import Piece from "./Piece.astro";
+
+const checks = ["types", "tests", "AI evals"];
+---
+
+<g class="arrive"><Piece kind="cloth" /><g class="hem"><Piece kind="cloth" hemmed /></g></g>
+<g class="leave"><Piece kind="cloth" hemmed /></g>
+
+<g class="beam">
+  <path d="M100 58L84 170h32z" fill="var(--white)" opacity="0.35"></path>
+  <path d="M100 58V170" stroke="var(--white)" stroke-width="3"></path>
+</g>
+<path d="M46 40V180M154 40V180" stroke="var(--white)" stroke-width="12"></path>
+<rect x="36" y="26" width="128" height="36" rx="6" fill="var(--white)"></rect>
+<path d="M50 44h100" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"></path>
+<path class="eye" d="M94 44h12" stroke="var(--thread)" stroke-width="6" stroke-linecap="round"></path>
+
+{
+  checks.map((name, i) => (
+    <g transform={`translate(182 ${48 + i * 26})`}>
+      <circle r="8.5" fill="var(--ink)" />
+      <g class={`lamp lamp-${i}`}><use href="#pass" /></g>
+      <text x="16" y="5">{name}</text>
+    </g>
+  ))
+}
+
+<style>
+  text {
+    fill: var(--white);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  @media (min-width: 861px) and (max-width: 1060px) {
+    text {
+      display: none;
+    }
+  }
+  .beam {
+    opacity: 0;
+    animation: scan var(--cycle) infinite;
+  }
+  .eye {
+    animation: scan-eye var(--cycle) infinite;
+  }
+  @keyframes scan {
+    0%, 33% { opacity: 0; transform: translateX(-32px); }
+    36% { opacity: 1; transform: translateX(-32px); }
+    52% { transform: translateX(32px); }
+    67% { transform: translateX(-32px); }
+    82% { opacity: 1; transform: translateX(32px); }
+    85%, 100% { opacity: 0; transform: translateX(32px); }
+  }
+  @keyframes scan-eye {
+    0%, 36% { transform: translateX(-32px); }
+    52% { transform: translateX(32px); }
+    67% { transform: translateX(-32px); }
+    82%, 92% { transform: translateX(32px); }
+    100% { transform: translateX(-32px); }
+  }
+  .lamp { animation: var(--cycle) infinite; }
+  .lamp-0 { animation-name: lamp-0; }
+  .lamp-1 { animation-name: lamp-1; }
+  .lamp-2, .hem { animation-name: lamp-2; }
+  .hem { animation: lamp-2 var(--cycle) infinite; }
+  @keyframes lamp-0 { 20%, 51.9% { opacity: 0; } 0%, 19.9%, 52%, 100% { opacity: 1; } }
+  @keyframes lamp-1 { 20%, 66.9% { opacity: 0; } 0%, 19.9%, 67%, 100% { opacity: 1; } }
+  @keyframes lamp-2 { 0%, 81.9% { opacity: 0; } 82%, 100% { opacity: 1; } }
+</style>
