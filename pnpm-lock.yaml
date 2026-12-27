@@ -14,6 +14,9 @@ importers:
       '@astrojs/tailwind':
         specifier: ^5.1.0
         version: 5.1.5(astro@5.13.2(@types/node@24.3.0)(jiti@1.21.7)(rollup@4.46.3)(typescript@5.9.2)(yaml@2.8.1))(tailwindcss@3.4.17)
+      '@fontsource-variable/archivo':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@lucide/astro':
         specifier: ^0.540.0
         version: 0.540.0(astro@5.13.2(@types/node@24.3.0)(jiti@1.21.7)(rollup@4.46.3)(typescript@5.9.2)(yaml@2.8.1))
@@ -324,6 +327,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/archivo@6.0.0':
+    resolution: {integrity: sha512-dWLt400bTsv722kvSHbtY82TljY6zreUEJijKQtJfbrR3hv9jO/xknO0wrYQegcWAe0Ymf3HGjjJ6cuAb01QyA==}
 
   '@img/sharp-darwin-arm64@0.33.5':
     resolution: {integrity: sha512-UT4p+iz/2H4twwAoLCqfA9UH5pI6DggwKEGuaPy7nCVQ8ZsiY5PIcrRvD1DzuY3qYL07NtIQcWnBSY/heikIFQ==}
@@ -2366,6 +2372,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.25.9':
     optional: true
+
+  '@fontsource-variable/archivo@6.0.0': {}
 
   '@img/sharp-darwin-arm64@0.33.5':
     optionalDependencies:

@@ -1,0 +1,148 @@
+---
+import Cloth from "./Cloth.astro";
+import ElasticName from "./ElasticName.astro";
+import portraitMap from "../../assets/portrait-map.jpg";
+import { profile } from "../../config/config";
+import { intro } from "../../config/home";
+---
+
+<header>
+  <Cloth map={portraitMap.src} unpick />
+  <img data-subject src={profile.avatarUrl} alt={`Portrait of ${profile.name}`} />
+
+  <nav aria-label="Main">
+    <span>{profile.location}</span>
+    <a href="#work">Work</a>
+    <a href="#agents">AI agents</a>
+    <a href="#tools">Tools</a>
+    <a href="#contact">Contact</a>
+    <a href="/cv">CV</a>
+  </nav>
+
+  <div class="lead">
+    <p>{intro}</p>
+    <div class="actions">
+      <a class="solid" href={`mailto:${profile.email}`}>Email me</a>
+      <a href="/cv">Read my CV</a>
+    </div>
+  </div>
+
+  <ElasticName name={profile.name} />
+</header>
+
+<style>
+  header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: max(100svh, 620px);
+    overflow-x: clip;
+    padding: 22px var(--gutter) clamp(24px, 3vw, 44px);
+    background: var(--ink);
+  }
+  header > :global(:not(canvas, img)) {
+    position: relative;
+  }
+
+  /* Marks where the portrait is woven. Only shown when nothing can weave it. */
+  img {
+    position: absolute;
+    right: -1vw;
+    bottom: 0;
+    width: min(64vw, 100svh);
+    max-width: none;
+    aspect-ratio: 1;
+    object-fit: cover;
+    mix-blend-mode: luminosity;
+    opacity: 0;
+    pointer-events: none;
+  }
+  header[data-flat] {
+    background: var(--cloth);
+  }
+  header[data-flat] img {
+    opacity: 1;
+  }
+  @media (scripting: none) {
+    header {
+      background: var(--cloth);
+    }
+    img {
+      opacity: 1;
+    }
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(16px, 2.4vw, 36px);
+    font-weight: 600;
+  }
+  nav span {
+    margin-right: auto;
+    padding-block: 10px;
+  }
+  nav a {
+    padding-block: 10px;
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.2s;
+  }
+  nav a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .lead {
+    width: min(100%, 25em);
+    margin-block: auto;
+    /* Room for the bright thread above the name. */
+    padding-block: 32px 72px;
+    font-size: clamp(18px, 1.6vw, 23px);
+    font-weight: 500;
+    line-height: 1.38;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .actions a {
+    padding: 13px 22px;
+    border-radius: 4px;
+    background: var(--ink);
+    transition: background 0.2s, color 0.2s;
+  }
+  .actions .solid {
+    background: var(--white);
+    color: var(--ink);
+  }
+  .actions a:hover {
+    background: var(--thread);
+    color: var(--ink);
+  }
+
+  @media (max-width: 760px), (max-aspect-ratio: 1) {
+    header {
+      padding-top: 12px;
+    }
+    nav span {
+      width: 100%;
+      padding-bottom: 0;
+    }
+    img {
+      right: 50%;
+      bottom: auto;
+      top: 70px;
+      width: 112vw;
+      transform: translateX(50%);
+    }
+    .lead {
+      margin-block: auto 0;
+      padding-top: calc(112vw - 34px);
+    }
+  }
+</style>

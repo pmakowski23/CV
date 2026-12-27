@@ -12,6 +12,7 @@
   "dependencies": {
     "@astrojs/solid-js": "^5.1.3",
     "@astrojs/tailwind": "^5.1.0",
+    "@fontsource-variable/archivo": "^6.0.0",
     "@lucide/astro": "^0.540.0",
     "astro": "^5.13.2",
     "autoprefixer": "^10.4.20",

@@ -1,0 +1,240 @@
+---
+/** Station 5 up close. The visitor plays the person and approves the change. */
+import { checks, examplePullRequest as pr } from "../../../config/factory";
+import Screen from "./Screen.astro";
+
+const pictures = [
+  { label: "Before", text: pr.before, booked: false },
+  { label: "After", text: pr.after, booked: true },
+];
+---
+
+<article data-pr>
+  <header>
+    <span class="badge"><span class="open">Open</span><span class="done">Merged</span></span>
+    <h3>{pr.title}</h3>
+    <span class="note">Made-up example</span>
+  </header>
+
+  <div class="story">
+    <p>{pr.problem} {pr.solution}</p>
+    <div class="pictures">
+      {
+        pictures.map(({ label, text, booked }) => (
+          <figure>
+            <figcaption><strong>{label}:</strong> {text}</figcaption>
+            <Screen booked={booked} />
+          </figure>
+        ))
+      }
+    </div>
+    <svg class="stamp" viewBox="-100 -100 200 200" aria-hidden="true">
+      <circle r="92" fill="none" stroke="var(--thread)" stroke-width="10"></circle>
+      <circle r="76" fill="none" stroke="var(--thread)" stroke-width="3"></circle>
+      <path d="M-34 -30l22 22 44-48" fill="none" stroke="var(--thread)" stroke-width="15"></path>
+      <text y="30">APPROVED</text>
+      <text y="52" class="small">by you</text>
+    </svg>
+  </div>
+
+  <aside>
+    <ul role="list">
+      <li><b>3</b>All {checks.length} checks passed</li>
+      <li><b>4</b>A fresh agent reviewed it, with proof</li>
+      <li class="you">
+        <b>5</b>
+        <span class="open">Waiting for a person</span>
+        <span class="done">Approved by you</span>
+      </li>
+    </ul>
+    <div data-approval hidden>
+      <p aria-live="polite" data-hint>You are the person here. Do the pictures look right?</p>
+      <button type="button">Approve</button>
+    </div>
+  </aside>
+</article>
+
+<script>
+  const pr = document.querySelector<HTMLElement>("[data-pr]");
+  const approval = pr?.querySelector<HTMLElement>("[data-approval]");
+  const hint = approval?.querySelector("[data-hint]");
+  const button = approval?.querySelector("button");
+  if (pr && approval && hint && button) {
+    const question = hint.textContent;
+    approval.hidden = false;
+    button.addEventListener("click", () => {
+      const approved = pr.toggleAttribute("data-approved");
+      hint.textContent = approved ? "A person said yes, so it merges." : question;
+      button.textContent = approved ? "Start again" : "Approve";
+    });
+  }
+</script>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 290px);
+    grid-column: 1 / -1;
+    gap: 28px clamp(28px, 3.5vw, 56px);
+    padding: clamp(20px, 3vw, 44px);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 12px 18px;
+    align-items: center;
+    padding-bottom: 22px;
+    border-bottom: 2px solid var(--ink);
+  }
+  h3 {
+    flex: 1 1 14em;
+    font-size: clamp(23px, 2.5vw, 36px);
+    font-weight: 700;
+    font-stretch: 106%;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  .badge {
+    padding: 6px 14px;
+    border-radius: 4px;
+    background: var(--tint);
+    font-weight: 700;
+    transition: background 0.3s, color 0.3s;
+  }
+  [data-approved] .badge {
+    background: var(--cloth);
+    color: var(--white);
+  }
+  .note {
+    color: var(--cloth);
+    font-size: 15px;
+  }
+
+  .story {
+    position: relative;
+  }
+  .story > p {
+    max-width: 62ch;
+    font-size: 18px;
+  }
+  .pictures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+  }
+  figure {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    gap: 10px;
+    margin: 0;
+  }
+  figcaption {
+    text-wrap: pretty;
+    line-height: 1.35;
+  }
+  .stamp {
+    position: absolute;
+    right: -4%;
+    bottom: -26px;
+    width: clamp(130px, 13vw, 176px);
+    overflow: visible;
+    mix-blend-mode: multiply;
+    opacity: 0;
+    transform: rotate(-4deg) scale(2.2);
+    pointer-events: none;
+  }
+  .stamp text {
+    fill: var(--thread);
+    font-size: 25px;
+    font-weight: 850;
+    text-anchor: middle;
+  }
+  .stamp .small {
+    font-size: 19px;
+    font-weight: 700;
+  }
+  [data-approved] .stamp {
+    opacity: 1;
+    transform: rotate(-14deg);
+    transition: transform 0.28s cubic-bezier(0.6, 0, 0.9, 0.4), opacity 0.12s;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--tint);
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  li:first-child {
+    padding-top: 0;
+  }
+  b {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--cloth);
+    color: var(--white);
+    font-weight: 800;
+    transition: background 0.3s;
+  }
+  article:not([data-approved]) .you b {
+    background: var(--thread);
+    color: var(--ink);
+  }
+  article:not([data-approved]) .done,
+  [data-approved] .open {
+    display: none;
+  }
+  aside p {
+    min-height: 3em;
+    margin-top: 20px;
+  }
+  button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 15px 22px;
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 18px;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s;
+  }
+  button:hover {
+    background: var(--thread);
+    color: var(--ink);
+  }
+  [data-approved] button {
+    background: var(--tint);
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .pictures {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

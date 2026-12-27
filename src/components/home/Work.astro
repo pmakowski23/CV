@@ -1,0 +1,211 @@
+---
+import { jobs as allJobs } from "../../config/home";
+import { binaryMask, parsePeriod } from "../../lib/weave";
+
+const jobs = allJobs.map((job) => ({
+  ...job,
+  ...parsePeriod(job.period),
+  mask: binaryMask(job.company),
+}));
+
+const first = Math.min(...jobs.map((job) => job.start));
+const last = Math.max(...jobs.map((job) => job.end));
+const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+const share = (count: number) => `${(count / years.length) * 100}%`;
+---
+
+<section id="work" class="band">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Every job on one loom</h2>
+      <p>
+        Each strip spells its own name in binary. A one goes over, a zero
+        goes under. Open a strip to see what I did there.
+      </p>
+    </div>
+
+    <div class="years" aria-hidden="true">
+      {years.map((year) => <span>{year}</span>)}
+    </div>
+
+    {
+      jobs.map((job, i) => (
+        <details open={i === 0}>
+          <summary>
+            <span class="who">
+              <strong>{job.company}</strong>
+              <span>
+                {job.role && `${job.role}, `}
+                {job.label}
+              </span>
+            </span>
+            <span class="track">
+              <span
+                class="strip"
+                style={{
+                  left: share(job.start - first),
+                  width: share(job.end - job.start + 1),
+                  "--mask": job.mask.image,
+                  "--repeat": `${job.mask.width}px`,
+                }}
+              />
+            </span>
+          </summary>
+          <div class="more">
+            <p>
+              {job.tech.split("<br>").map((line) => (
+                <span>{line}</span>
+              ))}
+            </p>
+            <ul>
+              {job.bullets.map((bullet) => (
+                <li>{bullet}</li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  section {
+    padding-top: clamp(190px, 24vw, 340px);
+    background: var(--ink);
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: 20px 40px;
+    align-items: end;
+    margin-bottom: clamp(44px, 6vw, 88px);
+  }
+  .intro p {
+    max-width: 44ch;
+    color: var(--tint);
+  }
+  .wrap {
+    --cols: minmax(0, 5fr) minmax(0, 8fr);
+    interpolate-size: allow-keywords;
+  }
+
+  .years {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin-left: calc((100% - 40px) * 5 / 13 + 40px);
+    padding-bottom: 10px;
+    color: var(--tint);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  details {
+    border-top: 1px solid #ffffff2e;
+  }
+  details:last-child {
+    border-bottom: 1px solid #ffffff2e;
+  }
+  summary {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: 14px 40px;
+    align-items: center;
+    padding-block: 18px;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .who {
+    display: grid;
+    gap: 5px;
+    color: var(--tint);
+  }
+  strong {
+    color: var(--white);
+    font-size: clamp(27px, 2.9vw, 42px);
+    font-stretch: 100%;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    transition: font-stretch 0.5s var(--ease);
+  }
+  summary:hover strong,
+  [open] strong {
+    font-stretch: 122%;
+  }
+
+  .track {
+    position: relative;
+    height: 48px;
+  }
+  .strip {
+    position: absolute;
+    inset-block: 0;
+    border-radius: 3px;
+    background: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--cloth) 55%, var(--ink)) 0 4.5px,
+      color-mix(in srgb, var(--cloth) 20%, var(--ink)) 4.5px 6px
+    );
+    overflow: hidden;
+  }
+  .strip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--cloth), var(--tint) 45%);
+    -webkit-mask: var(--mask) 0 0 / var(--repeat) 48px repeat-x;
+    mask: var(--mask) 0 0 / var(--repeat) 48px repeat-x;
+    transition: background 0.3s, mask-position 0.9s var(--ease), -webkit-mask-position 0.9s var(--ease);
+  }
+  summary:hover .strip::before {
+    background: var(--white);
+    -webkit-mask-position: var(--repeat) 0;
+    mask-position: var(--repeat) 0;
+  }
+  [open] .strip::before,
+  [open] summary:hover .strip::before {
+    background: var(--thread);
+  }
+
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.5s var(--ease), content-visibility 0.5s allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+  .more {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: 20px 40px;
+    padding-block: 10px 44px;
+  }
+  .more p {
+    max-width: 34ch;
+    color: var(--tint);
+  }
+  .more p span {
+    display: block;
+    margin-bottom: 10px;
+  }
+  li {
+    max-width: 66ch;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 760px) {
+    .wrap {
+      --cols: minmax(0, 1fr);
+    }
+    .years {
+      margin-left: 0;
+      font-size: 13px;
+    }
+  }
+</style>

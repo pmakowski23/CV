@@ -1,0 +1,76 @@
+:root {
+  color-scheme: only light;
+
+  /* Indigo denim, white cotton, and one red selvedge thread. */
+  --cloth: #27438f;
+  --ink: #0b1230;
+  --tint: #cfdcfb;
+  --white: #fff;
+  --thread: #f04a32;
+
+  /* The same colors as yarn, read by the cloth shader. Hex only. */
+  --yarn-warp: #3355b0;
+  --yarn-weft: #1d357e;
+  --yarn-light: #f3f6fc;
+  --yarn-dark: #0a112b;
+  --yarn-mark: #ff553c;
+
+  --gutter: max(5vw, 18px);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--ink);
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--ink);
+  color: var(--white);
+  font: 17px/1.5 "Archivo Variable", "Archivo", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h2 {
+  max-width: 18ch;
+  font-size: clamp(34px, 4.4vw, 60px);
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.band {
+  position: relative;
+  padding: clamp(72px, 10vw, 152px) var(--gutter);
+}
+
+.wrap {
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+:focus-visible {
+  outline: 3px solid var(--thread);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--thread);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

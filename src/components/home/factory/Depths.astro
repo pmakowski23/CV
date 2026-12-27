@@ -1,0 +1,79 @@
+---
+/** Stations 3, 4 and 5 up close. */
+import { checks, questions } from "../../../config/factory";
+import Piece from "./Piece.astro";
+import PullRequest from "./PullRequest.astro";
+import Shaft from "./Shaft.astro";
+---
+
+<div class="depths">
+  <Shaft number={3} next={4} title="What the checks catch" layers={checks}>
+    <Piece kind="cloth" />
+    <path d="M56 146H144" stroke="var(--white)" stroke-width="3"></path>
+    <path d="M56 134H144V158H56z" fill="var(--white)" opacity="0.3"></path>
+  </Shaft>
+  <Shaft number={4} next={5} title="What the reviewer asks" layers={questions}>
+    <Piece kind="cloth" hemmed />
+    <circle cx="104" cy="146" r="22" fill="#ffffff40" stroke="var(--white)" stroke-width="6"></circle>
+    <path d="M120 162L136 178" stroke="var(--white)" stroke-width="9" stroke-linecap="round"></path>
+  </Shaft>
+  <p><b>5</b>Every change comes with pictures. A person approves it before it merges.</p>
+  <PullRequest />
+</div>
+
+<script>
+  // A layer is passed once it is above the hanging cloth, also after a long jump.
+  const passing = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries)
+        target.toggleAttribute("data-passed", isIntersecting);
+    },
+    { rootMargin: "99999px 0px -45% 0px", threshold: 0.5 }
+  );
+  for (const shaft of document.querySelectorAll<HTMLElement>("[data-shaft]")) {
+    shaft.dataset.shaft = "live";
+    for (const layer of shaft.querySelectorAll("li")) passing.observe(layer);
+  }
+</script>
+
+<style>
+  .depths {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 72px clamp(32px, 6vw, 96px);
+    padding: clamp(40px, 5vw, 72px) calc((100cqw - var(--hall)) / 2) clamp(72px, 9vw, 136px);
+    background: linear-gradient(var(--cloth), color-mix(in srgb, var(--cloth) 25%, var(--ink)) 80%);
+  }
+  p {
+    margin-bottom: -28px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-column: 1 / -1;
+    gap: clamp(16px, 2vw, 28px);
+    align-items: start;
+    max-width: 1000px;
+    font-size: clamp(27px, 3.6vw, 52px);
+    font-weight: 700;
+    font-stretch: 108%;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  b {
+    display: grid;
+    place-items: center;
+    width: 1.3em;
+    aspect-ratio: 1;
+    border-radius: 5px;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 0.85em;
+    font-stretch: 100%;
+    font-weight: 800;
+  }
+  @media (max-width: 860px) {
+    .depths {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
